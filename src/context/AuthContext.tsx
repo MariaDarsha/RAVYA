@@ -12,6 +12,8 @@ export interface User {
   interests?: string[];
   skillLevel?: 'beginner' | 'intermediate' | 'advanced';
   startupStage?: 'idea' | 'development' | 'launch';
+  completedLessons?: number[];
+  token?: string;
 }
 
 interface AuthContextType {
@@ -21,6 +23,7 @@ interface AuthContextType {
   register: (name: string, email: string, password: string, location: string, skillLevel: string, startupStage: string) => Promise<void>;
   loginWithGoogle: () => Promise<void>;
   logout: () => void;
+  toggleLessonProgress: (lessonId: number, completed: boolean) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -104,8 +107,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     localStorage.removeItem('ravya_user');
   };
 
+  const toggleLessonProgress = async (lessonId: number, completed: boolean) => {
+    try {
+      const response = await api.post('/auth/progress', { lessonId, completed });
+      const updatedUser = response.data;
+      
+      setUser((prev) => {
+        const mergedUser = { ...prev, ...updatedUser, token: prev?.token || updatedUser.token };
+        localStorage.setItem('ravya_user', JSON.stringify(mergedUser));
+        return mergedUser;
+      });
+    } catch (err: any) {
+      console.error('Failed to update progress', err);
+    }
+  };
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, loginWithGoogle, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, register, loginWithGoogle, logout, toggleLessonProgress }}>
       {children}
     </AuthContext.Provider>
   );

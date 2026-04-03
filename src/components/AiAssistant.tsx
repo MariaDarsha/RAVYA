@@ -72,11 +72,11 @@ const AiAssistant: React.FC = () => {
         timestamp: new Date(),
       };
       setMessages((prev) => [...prev, aiMsg]);
-    } catch (err) {
+    } catch (err: any) {
       console.error('AI Assistant Error:', err);
       const errorMsg: Message = {
         id: Date.now().toString(),
-        text: "I'm sorry, I'm having trouble connecting to my mentorship brain right now. Please try again in a moment.",
+        text: `Error connecting to AI: ${err.response?.data?.message || err.message}`,
         sender: 'ai',
         timestamp: new Date(),
       };

@@ -25,9 +25,9 @@ const LoginPage: React.FC = () => {
         await register(name || 'New Entrepreneur', email, password, location, skillLevel, startupStage);
       }
       navigate('/dashboard');
-    } catch (err) {
+    } catch (err: any) {
       console.error(err);
-      alert('Authentication failed. Please check your credentials.');
+      alert(err.message || 'Authentication failed. Please check your credentials.');
     }
   };
 

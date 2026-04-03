@@ -31,6 +31,7 @@ exports.register = async (req, res) => {
         name: user.name,
         email: user.email,
         role: user.role,
+        completedLessons: user.completedLessons,
         token: generateToken(user._id, user.role)
       });
     } else {
@@ -52,6 +53,7 @@ exports.login = async (req, res) => {
         name: user.name,
         email: user.email,
         role: user.role,
+        completedLessons: user.completedLessons,
         token: generateToken(user._id, user.role)
       });
     } else {
@@ -65,6 +67,27 @@ exports.login = async (req, res) => {
 exports.getMe = async (req, res) => {
   try {
     const user = await User.findById(req.user.id).select('-password');
+    res.json(user);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+exports.updateProgress = async (req, res) => {
+  try {
+    const { lessonId, completed } = req.body;
+    let user = await User.findById(req.user.id);
+    
+    if (completed) {
+      if (!user.completedLessons.includes(lessonId)) {
+        user.completedLessons.push(lessonId);
+      }
+    } else {
+      user.completedLessons = user.completedLessons.filter(id => id !== lessonId);
+    }
+    
+    await user.save();
+    user.password = undefined;
     res.json(user);
   } catch (err) {
     res.status(500).json({ message: err.message });

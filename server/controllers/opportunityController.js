@@ -1,4 +1,21 @@
 const Opportunity = require('../models/Opportunity');
+const Submission = require('../models/Submission');
+
+exports.submitProduct = async (req, res) => {
+  try {
+    const { productName, pitch, link } = req.body;
+    const submission = await Submission.create({
+      opportunity: req.params.id,
+      user: req.user.id,
+      productName,
+      pitch,
+      link
+    });
+    res.status(201).json(submission);
+  } catch (err) {
+    res.status(400).json({ message: err.message });
+  }
+};
 
 exports.getOpportunities = async (req, res) => {
   try {

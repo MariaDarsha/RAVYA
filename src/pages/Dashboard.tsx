@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { BookOpen, Layers, Users, ExternalLink, ChevronRight, Award, Clock, Star } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { TOPICS } from '../data/curriculum';
 
 const Dashboard: React.FC = () => {
   const { user } = useAuth();
@@ -33,6 +34,12 @@ const Dashboard: React.FC = () => {
       stats: 'Opportunity Board'
     }
   ];
+
+  const allLessons = TOPICS.flatMap((t: any) => t.lessons);
+  const totalLessons = allLessons.length;
+  const completedCount = allLessons.filter((l: any) => user?.completedLessons?.includes(l.id)).length;
+  const overallPercent = totalLessons === 0 ? 0 : Math.round((completedCount / totalLessons) * 100);
+  const step1IsDone = overallPercent === 100;
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-12">
@@ -116,19 +123,20 @@ const Dashboard: React.FC = () => {
           </h4>
           <div className="space-y-8 relative">
              <div className="flex items-start gap-4">
-               <div className="w-8 h-8 rounded-full bg-primary-600 flex items-center justify-center text-xs font-bold z-10 shrink-0">1</div>
-               <div>
-                 <p className="font-bold mb-1">Complete Business Plan Course</p>
-                 <div className="w-full bg-slate-700 h-2 rounded-full overflow-hidden">
-                   <div className="bg-primary-500 h-full w-[45%]" />
+               <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold z-10 shrink-0 ${step1IsDone ? 'bg-emerald-500' : 'bg-primary-600'}`}>1</div>
+               <div className="w-full">
+                 <p className="font-bold mb-1">Complete the Business Curriculum</p>
+                 <div className="w-full bg-slate-700 h-2 rounded-full overflow-hidden mt-2">
+                   <div className="bg-primary-500 h-full transition-all duration-1000" style={{ width: `${overallPercent}%` }} />
                  </div>
+                 <p className="text-xs text-slate-400 mt-1">{overallPercent}% Completed</p>
                </div>
              </div>
-             <div className="flex items-start gap-4 opacity-50">
-               <div className="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center text-xs font-bold z-10 shrink-0">2</div>
+             <div className={`flex items-start gap-4 ${step1IsDone ? '' : 'opacity-50'}`}>
+               <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold z-10 shrink-0 ${step1IsDone ? 'bg-primary-600' : 'bg-slate-700'}`}>2</div>
                <div>
                  <p className="font-bold mb-1">Build Your First MVP</p>
-                 <p className="text-xs text-slate-400">Locked until course completion</p>
+                 <p className="text-xs text-slate-400">{step1IsDone ? 'Unlocked!' : 'Locked until curriculum completion'}</p>
                </div>
              </div>
              <div className="flex items-start gap-4 opacity-50">

@@ -13,6 +13,7 @@ const userSchema = new mongoose.Schema({
   learningPreferences: [String],
   profileImage: String,
   bio: String,
+  completedLessons: [{ type: Number }],
   createdAt: { type: Date, default: Date.now }
 });
 

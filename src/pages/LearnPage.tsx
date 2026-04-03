@@ -2,40 +2,12 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Play, CheckCircle, Search, Filter, BrainCircuit, Sparkles, ChevronDown, ChevronUp, MessageCircle, X } from 'lucide-react';
 import AiAssistant from '../components/AiAssistant';
-
-// Mock Data representing the Striver's Sheet structure
-const TOPICS = [
-  {
-    id: 1,
-    title: "1. Business Foundations",
-    lessons: [
-      { id: 101, title: "What is Entrepreneurship?", difficulty: "Beginner", videoUrl: "https://www.youtube.com/embed/ZIGvSGYeLp8", completed: true },
-      { id: 102, title: "Finding your Niche", difficulty: "Beginner", videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ", completed: false },
-      { id: 103, title: "The Lean Startup Methodology", difficulty: "Intermediate", videoUrl: "https://www.youtube.com/embed/fEvKo90qBns", completed: false }
-    ]
-  },
-  {
-    id: 2,
-    title: "2. Strategic Planning",
-    lessons: [
-      { id: 201, title: "Writing a Business Plan", difficulty: "Beginner", videoUrl: null, completed: false },
-      { id: 202, title: "Market Research & Analysis", difficulty: "Intermediate", videoUrl: null, completed: false },
-      { id: 203, title: "Defining MVP (Minimum Viable Product)", difficulty: "Advanced", videoUrl: null, completed: false }
-    ]
-  },
-  {
-    id: 3,
-    title: "3. Marketing & Sales",
-    lessons: [
-      { id: 301, title: "Social Media Strategies", difficulty: "Beginner", videoUrl: null, completed: false },
-      { id: 302, title: "Sales Funnels 101", difficulty: "Intermediate", videoUrl: null, completed: false }
-    ]
-  }
-];
+import { TOPICS } from '../data/curriculum';
+import { useAuth } from '../context/AuthContext';
 
 const LearnPage: React.FC = () => {
+  const { user, toggleLessonProgress } = useAuth();
   const [expandedTopic, setExpandedTopic] = useState<number | null>(1);
-  const [topicsData, setTopicsData] = useState(TOPICS);
   const [playingVideo, setPlayingVideo] = useState<{ url: string, title: string } | null>(null);
 
   const toggleTopic = (id: number) => {
@@ -43,22 +15,14 @@ const LearnPage: React.FC = () => {
   };
 
   const calculateProgress = (lessons: any[]) => {
-    const completed = lessons.filter(l => l.completed).length;
+    if (!user || !user.completedLessons) return 0;
+    const completed = lessons.filter(l => user.completedLessons!.includes(l.id)).length;
     return Math.round((completed / lessons.length) * 100);
   };
 
-  const handleLessonCheck = (topicId: number, lessonId: number) => {
-    setTopicsData(prev => prev.map(topic => {
-      if (topic.id === topicId) {
-        return {
-          ...topic,
-          lessons: topic.lessons.map(lesson => 
-            lesson.id === lessonId ? { ...lesson, completed: !lesson.completed } : lesson
-          )
-        };
-      }
-      return topic;
-    }));
+  const handleLessonCheck = async (lessonId: number) => {
+    const isCompleted = user?.completedLessons?.includes(lessonId) || false;
+    await toggleLessonProgress(lessonId, !isCompleted);
   };
 
   const handleAskTutor = (lessonTitle: string) => {
@@ -122,7 +86,7 @@ const LearnPage: React.FC = () => {
       {/* Curriculum / Striver's Sheet Style */}
       <div className="space-y-4">
         <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-6">Curriculum Sheet</h3>
-        {topicsData.map((topic) => (
+        {TOPICS.map((topic) => (
           <div key={topic.id} className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden transition-all">
             {/* Topic Header */}
             <button 
@@ -150,23 +114,25 @@ const LearnPage: React.FC = () => {
                   className="overflow-hidden border-t border-slate-200 dark:border-slate-800"
                 >
                   <div className="divide-y divide-slate-100 dark:divide-slate-800">
-                    {topic.lessons.map((lesson) => (
+                    {topic.lessons.map((lesson) => {
+                      const isCompleted = user?.completedLessons?.includes(lesson.id) || false;
+                      return (
                       <div id={`lesson-${lesson.id}`} key={lesson.id} className="px-6 py-4 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800/20 group transition-colors">
                         <div className="flex items-center gap-4 flex-1">
                           {/* Checkbox */}
                           <button 
-                            onClick={() => handleLessonCheck(topic.id, lesson.id)}
+                            onClick={() => handleLessonCheck(lesson.id)}
                             className={`w-6 h-6 rounded flex items-center justify-center transition-colors shadow-sm ${
-                              lesson.completed 
+                              isCompleted 
                                 ? 'bg-primary-500 border-primary-500 text-white' 
                                 : 'border border-slate-300 dark:border-slate-600 hover:border-primary-400 bg-white dark:bg-slate-800'
                             }`}
                           >
-                            {lesson.completed && <CheckCircle className="w-4 h-4" />}
+                            {isCompleted && <CheckCircle className="w-4 h-4" />}
                           </button>
                           
                           <div>
-                            <p className={`font-medium transition-colors ${lesson.completed ? 'text-slate-500 line-through' : 'text-slate-900 dark:text-white group-hover:text-primary-600'}`}>
+                            <p className={`font-medium transition-colors ${isCompleted ? 'text-slate-500 line-through' : 'text-slate-900 dark:text-white group-hover:text-primary-600'}`}>
                               {lesson.title}
                             </p>
                             <span className={`text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded mt-1 inline-block ${
@@ -203,7 +169,8 @@ const LearnPage: React.FC = () => {
                           </button>
                         </div>
                       </div>
-                    ))}
+                    );
+                    })}
                   </div>
                 </motion.div>
               )}
